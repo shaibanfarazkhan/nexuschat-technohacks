@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Chat - Login & Register</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-animation"></div>
+    <div class="auth-container">
+        <!-- Login Form -->
+        <div class="auth-box" id="loginBox">
+            <h2>Welcome Back</h2>
+            <p class="subtitle">Login to continue your chats</p>
+            <form id="loginForm">
+                <div class="input-group">
+                    <input type="email" id="loginEmail" required placeholder=" ">
+                    <label>Email Address</label>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="loginPassword" required placeholder=" ">
+                    <label>Password</label>
+                </div>
+                <div class="error-message" id="loginError"></div>
+                <button type="submit" class="primary-btn">Login</button>
+            </form>
+            <p class="toggle-text">Don't have an account? <span onclick="toggleAuth()">Register</span></p>
+        </div>
+
+        <!-- Register Form -->
+        <div class="auth-box hidden" id="registerBox">
+            <h2>Create Account</h2>
+            <p class="subtitle">Join our community today</p>
+            <form id="registerForm">
+                <div class="input-group">
+                    <input type="text" id="regName" required placeholder=" ">
+                    <label>Full Name</label>
+                </div>
+                <div class="input-group">
+                    <input type="email" id="regEmail" required placeholder=" ">
+                    <label>Email Address</label>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="regPassword" required placeholder=" ">
+                    <label>Password</label>
+                </div>
+                <div class="error-message" id="regError"></div>
+                <button type="submit" class="primary-btn">Register</button>
+            </form>
+            <p class="toggle-text">Already have an account? <span onclick="toggleAuth()">Login</span></p>
+        </div>
+    </div>
+
+    <script>
+        // Check if already logged in
+        if (localStorage.getItem('token') && localStorage.getItem('user')) {
+            window.location.href = '/chat';
+        }
+
+        const loginBox = document.getElementById('loginBox');
+        const registerBox = document.getElementById('registerBox');
+
+        function toggleAuth() {
+            loginBox.classList.toggle('hidden');
+            registerBox.classList.toggle('hidden');
+            document.getElementById('loginError').innerText = '';
+            document.getElementById('regError').innerText = '';
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorEl = document.getElementById('loginError');
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                
+                if (!res.ok) throw new Error(data.msg || 'Login failed');
+                
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+                window.location.href = '/chat';
+            } catch (err) {
+                errorEl.innerText = err.message;
+            }
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const errorEl = document.getElementById('regError');
+
+            try {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password })
+                });
+                const data = await res.json();
+                
+                if (!res.ok) throw new Error(data.msg || 'Registration failed');
+                
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+                window.location.href = '/chat';
+            } catch (err) {
+                errorEl.innerText = err.message;
+            }
+        });
+    </script>
+</body>
+</html>
